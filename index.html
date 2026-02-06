@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo Matrix</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f4f6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .info {
+            width: 25%;
+            background: #1f2937;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .info img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid red;
+            margin-bottom: 15px;
+        }
+
+        .board {
+            width: 75%;
+            padding: 20px;
+        }
+
+        .add-task {
+            margin-bottom: 20px;
+        }
+
+        .add-task input,
+        .add-task select,
+        .add-task button {
+            padding: 8px;
+            margin-right: 5px;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .box {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            min-height: 150px;
+        }
+
+        .box h3 {
+            margin-top: 0;
+            font-size: 16px;
+        }
+
+        .task {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .info,
+            .board {
+                width: 100%;
+            }
+
+            .matrix {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="info">
+        <img src="avatar.jpg" alt="Avatar">
+        <h2>Phan Thịnh</h2>
+        <p><strong>MSSV:</strong> 231A010200</p>
+        <p><strong>Môn:</strong> Lập trình Web</p>
+    </div>
+
+    <div class="board">
+
+        <div class="add-task">
+            <input type="text" id="taskName" placeholder="Nhập tên công việc">
+            <select id="priority">
+                <option value="1">1 - Quan trọng & Khẩn cấp</option>
+                <option value="2">2 - Quan trọng - Không khẩn cấp</option>
+                <option value="3">3 - Không quan trọng - Khẩn cấp</option>
+                <option value="4">4 - Không quan trọng - Không khẩn cấp</option>
+            </select>
+            <button type="button" onclick="addTask()">Thêm</button>
+        </div>
+
+        <div class="matrix">
+            <div class="box" id="p1"><h3>Quan trọng & Khẩn cấp</h3></div>
+            <div class="box" id="p2"><h3>Quan trọng - Không khẩn cấp</h3></div>
+            <div class="box" id="p3"><h3>Không quan trọng - Khẩn cấp</h3></div>
+            <div class="box" id="p4"><h3>Không quan trọng - Không khẩn cấp</h3></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const MSSV = "231A010200"; 
+const storageKey = "tasks_" + MSSV;
+
+let tasks = [];
+
+try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+        tasks = JSON.parse(saved);
+    }
+} catch (e) {
+    console.error("Lỗi LocalStorage:", e);
+    tasks = [];
+}
+
+function getTaskColor(name) {
+    if (name.length <= 10) return "black";
+
+    const lastDigit = parseInt(MSSV[MSSV.length - 1]);
+    return lastDigit % 2 === 0 ? "red" : "blue";
+}
+
+function renderTasks() {
+    for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById("p" + i);
+        box.querySelectorAll(".task").forEach(t => t.remove());
+    }
+
+    tasks.forEach(task => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.innerText = task.name;
+        div.style.color = task.color;
+
+        const targetBox = document.getElementById("p" + task.priority);
+        if (targetBox) {
+            targetBox.appendChild(div);
+        }
+    });
+}
+
+function addTask() {
+    const nameInput = document.getElementById("taskName");
+    const prioritySelect = document.getElementById("priority");
+
+    if (!nameInput || !prioritySelect) {
+        alert("Lỗi giao diện!");
+        return;
+    }
+
+    const name = nameInput.value.trim();
+    const priority = prioritySelect.value;
+
+    if (name === "") {
+        alert("Vui lòng nhập tên công việc!");
+        return;
+    }
+
+    const task = {
+        name: name,
+        priority: priority,
+        color: getTaskColor(name)
+    };
+
+    tasks.push(task);
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+
+    console.log("Đã thêm task:", task);
+
+    renderTasks();
+    nameInput.value = "";
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
